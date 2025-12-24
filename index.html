@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IIT Roorkee | Student Wellness Companion</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Roboto, Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #fce4ec, #e3f2fd);
+        }
+
+        .container {
+            background: #ffffff;
+            max-width: 520px;
+            width: 90%;
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+            text-align: center;
+            border-top: 6px solid #6a1b9a; /* IITR Theme Color */
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #4a148c;
+            font-size: 26px;
+        }
+
+        p {
+            color: #555;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .highlight {
+            color: #1a237e;
+            font-weight: 600;
+        }
+
+        /* Status Box Styling */
+        .status-box {
+            margin-top: 24px;
+            padding: 16px;
+            border-radius: 10px;
+            background: #f5f5f5;
+            font-weight: 600;
+            color: #333;
+            transition: all 0.3s ease;
+            border: 2px solid #e0e0e0;
+        }
+
+        /* Active States */
+        .status-connected {
+            background: #e8f5e9;
+            color: #1b5e20;
+            border-color: #c8e6c9;
+        }
+
+        .status-speaking {
+            background: #e1bee7;
+            color: #4a148c;
+            border-color: #9c27b0;
+            animation: glow 1.5s infinite alternate;
+        }
+
+        .status-listening {
+            background: #fffde7;
+            color: #f57f17;
+            border-color: #fbc02d;
+        }
+
+        /* Mic Activity Indicator */
+        .mic-active {
+            border-color: #4CAF50 !important; /* Green border when user speaks */
+            background: #e8f5e9;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 5px #e1bee7; }
+            to { box-shadow: 0 0 20px #9c27b0; }
+        }
+
+        footer {
+            margin-top: 18px;
+            font-size: 12px;
+            color: #777;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+
+        .arrow {
+            font-size: 24px;
+            display: block;
+            margin-top: 10px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Ananya – Student Wellness Companion</h1>
+
+    <p>
+        A confidential, calm, and supportive voice assistant designed to help
+        <span class="highlight">PhD scholars and students of IIT Roorkee</span>.
+    </p>
+
+    <p>
+        Click the <b>Microphone Button</b> in the bottom right corner.
+        <br>
+        <span class="arrow">↘️</span>
+    </p>
+
+    <div id="status" class="status-box">
+        Status: Disconnected
+    </div>
+
+    <footer>
+        If you are in distress, please contact the IITR Wellness Centre: 01332-284915
+    </footer>
+</div>
+
+<script>
+    var vapiInstance = null;
+
+    (function (d, t) {
+        var g = document.createElement(t),
+            s = d.getElementsByTagName(t)[0];
+        g.src = "https://cdn.jsdelivr.net/gh/VapiAI/html-script-tag@latest/dist/assets/index.js";
+        g.defer = true;
+        g.async = true;
+        s.parentNode.insertBefore(g, s);
+
+        g.onload = function () {
+            const statusDiv = document.getElementById("status");
+
+            // --- INITIALIZE VAPI ---
+            vapiInstance = window.vapiSDK.run({
+                // 🔴 STEP 1: PASTE YOUR PUBLIC KEY BELOW 🔴
+                apiKey: "a45f0de1-4694-4369-9fa6-784c1803a20e", 
+                
+                // ✅ This is your Assistant ID
+                assistant: "cdb15ada-3605-491b-9cb9-32ca0dca691c", 
+                
+                config: {
+                    position: "bottom-right",
+                    offset: "30px",
+                    width: "60px",
+                    height: "60px",
+                    idle: {
+                        color: "#6a1b9a",
+                        type: "pill",
+                        title: "Talk to Ananya",
+                        subtitle: "Click to start",
+                        icon: "https://unpkg.com/lucide-static@0.321.0/icons/heart-handshake.svg"
+                    },
+                    active: {
+                        color: "#d50000",
+                        type: "pill",
+                        title: "Stop Call",
+                        subtitle: "Listening...",
+                        icon: "https://unpkg.com/lucide-static@0.321.0/icons/mic-off.svg"
+                    }
+                }
+            });
+
+            // --- EVENT LISTENERS (DEBUGGING & UI) ---
+
+            vapiInstance.on("call-start", () => {
+                console.log("Call Started");
+                statusDiv.innerText = "Connected. Ananya is ready.";
+                statusDiv.className = "status-box status-connected";
+            });
+
+            vapiInstance.on("speech-start", () => {
+                console.log("Assistant Speaking");
+                statusDiv.innerText = "Ananya is speaking...";
+                statusDiv.className = "status-box status-speaking";
+            });
+
+            vapiInstance.on("speech-end", () => {
+                console.log("Assistant Finished Speaking");
+                statusDiv.innerText = "Ananya is listening. Please speak now.";
+                statusDiv.className = "status-box status-listening";
+            });
+
+            // 🟢 MIC CHECK: This detects if the user is speaking
+            vapiInstance.on("volume-level", (level) => {
+                if (level > 0.02) { 
+                    // If volume detected, turn border green
+                    statusDiv.classList.add("mic-active");
+                } else {
+                    statusDiv.classList.remove("mic-active");
+                }
+            });
+
+            vapiInstance.on("call-end", () => {
+                console.log("Call Ended");
+                statusDiv.innerText = "Call ended. Click button to reconnect.";
+                statusDiv.className = "status-box";
+            });
+
+            vapiInstance.on("error", (e) => {
+                console.error("Vapi Error:", e);
+                statusDiv.innerText = "Error: " + e.message + " (Check Console)";
+                statusDiv.style.borderColor = "red";
+            });
+        };
+    })(document, "script");
+</script>
+
+</body>
+</html>
